@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nädalaleht</title>
+<meta name="theme-color" content="#f4ecd9">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nädalaleht">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<style>
+  :root {
+    --desk: #d8ccb4;
+    --paper: #f4ecd9;
+    --paper-2: #ebe0c7;
+    --ink: #2a241d;
+    --ink-soft: #574d40;
+    --muted: #8e8370;
+    --rule: #c8bb9f;
+    --line: rgba(92, 124, 156, .26);
+    --margin: rgba(190, 82, 70, .42);
+    --work: #2d4d73;
+    --work-soft: rgba(45, 77, 115, .08);
+    --personal: #8a4527;
+    --personal-soft: rgba(138, 69, 39, .09);
+    --accent: #2d4d73;
+    --danger: #a2382b;
+    --focus: #2d4d73;
+    --on-accent: #f4ecd9;
+    --grain-a: .10;
+    --stain: rgba(150, 105, 40, .09);
+    --shadow: 0 1px 1px rgba(60, 40, 10, .08), 0 10px 30px rgba(60, 40, 10, .16);
+    --serif: "Palatino Linotype", Palatino, "Book Antiqua", "Iowan Old Style", Georgia, serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  html { color-scheme: light; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+
+  /* paberi tera — kasutatakse nii laual kui lehel */
+  body, .sheet { position: relative; }
+  body::before, .sheet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--grain-a);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .25  0 0 0 0 .18  0 0 0 0 .08  0 0 0 1.4 -.25'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    z-index: 0;
+  }
+  body::before { position: fixed; }
+
+  body {
+    background: var(--desk);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+
+  /* ---------- Leht ---------- */
+  .sheet {
+    z-index: 1;
+    max-width: 1000px;
+    margin: 28px auto 40px;
+    background:
+      radial-gradient(circle at 88% 9%, var(--stain), transparent 16%),
+      radial-gradient(circle at 6% 92%, var(--stain), transparent 20%),
+      radial-gradient(ellipse at 50% 45%, transparent 58%, var(--stain) 100%),
+      linear-gradient(180deg, var(--paper), var(--paper-2));
+    box-shadow: var(--shadow);
+    border-radius: 2px 4px 4px 2px;
+  }
+  /* punane servajoon */
+  .sheet::before {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 44px;
+    width: 4px;
+    border-left: 1px solid var(--margin);
+    border-right: 1px solid var(--margin);
+    pointer-events: none;
+    z-index: 30;
+  }
+  .sheet > * { position: relative; z-index: 1; }
+
+  .wrap {
+    padding: 0 40px 40px 76px;
+  }
+
+  @media (max-width: 720px) {
+    .sheet { margin: 0; border-radius: 0; }
+    .sheet::before { left: 18px; }
+    .wrap { padding: 0 16px 32px 34px; }
+  }
+
+  /* ---------- Päis ja sisestus ---------- */
+  .bar {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 20;
+    background: var(--paper);
+    border-radius: 2px 4px 0 0;
+    border-bottom: 1px solid var(--rule);
+    padding: 24px 40px 14px 76px;
+  }
+  @media (max-width: 720px) { .bar { padding: 14px 16px 12px 34px; } }
+
+  .masthead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .masthead h1 {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 34px;
+    font-weight: 400;
+    letter-spacing: .005em;
+    line-height: 1;
+    margin: 0;
+  }
+  .stamp {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font-variant-numeric: oldstyle-nums;
+  }
+  #today {
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 15px;
+  }
+  .stamp .wk {
+    font-family: var(--serif);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    color: var(--danger);
+    border: 2px solid currentColor;
+    border-radius: 4px;
+    padding: 2px 8px 1px;
+    transform: rotate(-4deg);
+    opacity: .78;
+    box-shadow: inset 0 0 0 1px var(--paper), inset 0 0 0 2px currentColor;
+  }
+
+  .capture {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  .field {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    border-bottom: 1.5px solid var(--ink-soft);
+  }
+  .field:focus-within { border-bottom-color: var(--accent); }
+  #entry {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    padding: 6px 2px 5px;
+    font-size: 19px; /* hoiab iOS-i suumimast */
+  }
+  #entry::placeholder { color: var(--muted); font-style: italic; }
+
+  .add {
+    flex: 0 0 auto;
+    border: 1.5px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    border-radius: 3px;
+    padding: 6px 16px 5px;
+    font-variant: small-caps;
+    letter-spacing: .08em;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .add:hover { background: var(--accent); color: var(--on-accent); }
+
+  .buckets {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .bucket-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 3px;
+    padding: 2px 12px 2px 9px;
+    font-size: 15px;
+    font-style: italic;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+  }
+  .bucket-btn:hover { color: var(--ink-soft); }
+  .bucket-btn .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: currentColor;
+    opacity: .6;
+  }
+  .bucket-btn[data-b="work"][aria-pressed="true"] { color: var(--work); background: var(--work-soft); border-color: var(--work); }
+  .bucket-btn[data-b="personal"][aria-pressed="true"] { color: var(--personal); background: var(--personal-soft); border-color: var(--personal); }
+  .bucket-btn[aria-pressed="true"] .dot { opacity: 1; }
+
+  .filebar {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 2px;
+    border: 1px dashed var(--danger);
+    background: rgba(162, 56, 43, .05);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+  .filebar .warn { color: var(--danger); font-style: italic; }
+  .filebar .sep { flex: 1 1 auto; }
+  .filebar.linked { border-color: transparent; background: transparent; padding: 0; margin-top: 8px; }
+  .filebar.linked .warn { color: var(--muted); font-size: 13px; }
+
+  .hint {
+    font-size: 13.5px;
+    font-style: italic;
+    color: var(--muted);
+    margin-left: auto;
+  }
+  .hint b { font-style: normal; font-weight: 400; color: var(--accent); }
+
+  /* ---------- Tulbad: avatud päevik ---------- */
+  .columns {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    margin-top: 28px;
+  }
+  .columns::before {
+    content: "";
+    position: absolute;
+    top: -28px; bottom: -40px;
+    left: 50%;
+    width: 40px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, var(--stain) 45%, rgba(60, 40, 10, .10) 50%, var(--stain) 55%, transparent);
+    pointer-events: none;
+  }
+  @media (max-width: 720px) {
+    .columns { grid-template-columns: 1fr; gap: 34px; }
+    .columns::before { display: none; }
+  }
+
+  .col-head {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    padding-bottom: 4px;
+    border-bottom: 3px double var(--rule);
+    margin-bottom: 2px;
+  }
+  .col-head h2 {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 24px;
+    font-weight: 400;
+    margin: 0;
+  }
+  .col[data-b="work"] .col-head h2 { color: var(--work); }
+  .col[data-b="personal"] .col-head h2 { color: var(--personal); }
+  .col[data-b="work"] .col-head { border-bottom-color: var(--work); }
+  .col[data-b="personal"] .col-head { border-bottom-color: var(--personal); }
+  .count {
+    font-style: italic;
+    font-size: 15px;
+    color: var(--muted);
+    font-variant-numeric: oldstyle-nums;
+    margin-left: auto;
+  }
+
+  ul.list { list-style: none; margin: 0; padding: 0; }
+
+  li.row {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 9px 2px 7px 0;
+    min-height: 40px;
+    border-bottom: 1px solid var(--line);
+    font-size: 16.5px;
+  }
+
+  .tick {
+    flex: 0 0 auto;
+    margin-top: 3px;
+    width: 17px; height: 17px;
+    border: 1.5px solid var(--ink-soft);
+    border-radius: 2px 4px 3px 5px;
+    background: transparent;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    color: transparent;
+    font-size: 17px;
+    line-height: 1;
+    font-weight: 700;
+    transform: rotate(-1.5deg);
+  }
+  .tick:hover { border-color: var(--accent); color: var(--rule); }
+  .col[data-b="work"] .row.done .tick { color: var(--work); }
+  .col[data-b="personal"] .row.done .tick { color: var(--personal); }
+  .row.done .tick { border-color: var(--muted); }
+
+  .text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .row.done .text {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: var(--ink-soft);
+  }
+
+  .age {
+    flex: 0 0 auto;
+    font-style: italic;
+    font-size: 13.5px;
+    font-variant-numeric: oldstyle-nums;
+    color: var(--danger);
+    margin-top: 2px;
+    transform: rotate(-3deg);
+  }
+  .age[data-fresh="1"] { color: var(--muted); }
+
+  .repeat {
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0 2px;
+    font-size: 15px;
+    line-height: 1.3;
+    margin-top: 1px;
+    opacity: 0;
+  }
+  li.row:hover .repeat, li.row:focus-within .repeat { opacity: .55; }
+  .repeat:hover { opacity: 1 !important; color: var(--accent); }
+  li.row.rep .repeat { opacity: 1; color: var(--accent); }
+  li.row.rep.done .repeat { color: var(--muted); }
+
+  .kill {
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0 3px;
+    font-size: 19px;
+    line-height: 1;
+    opacity: 0;
+  }
+  li.row:hover .kill, li.row:focus-within .kill { opacity: 1; }
+  .kill:hover { color: var(--danger); }
+  @media (hover: none) { .kill { opacity: .5; } }
+
+  .empty {
+    color: var(--muted);
+    font-style: italic;
+    font-size: 15px;
+    padding: 10px 0;
+    min-height: 40px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sample { opacity: .42; }
+  .sample .tick { cursor: default; }
+
+  details.done-drawer {
+    margin-top: 16px;
+    padding-top: 6px;
+  }
+  details.done-drawer > summary {
+    font-style: italic;
+    font-size: 14.5px;
+    color: var(--muted);
+    cursor: pointer;
+    list-style: none;
+  }
+  details.done-drawer > summary:hover { color: var(--ink-soft); }
+  details.done-drawer > summary::-webkit-details-marker { display: none; }
+  details.done-drawer > summary::before { content: "▸ "; font-style: normal; }
+  details.done-drawer[open] > summary::before { content: "▾ "; }
+  details.done-drawer li.row { font-size: 15px; min-height: 36px; }
+
+  /* ---------- Jalus ---------- */
+  .foot {
+    margin-top: 40px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    gap: 6px 16px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .linkish {
+    border: 0;
+    background: transparent;
+    padding: 3px 0;
+    cursor: pointer;
+    color: var(--ink-soft);
+    font-size: 15px;
+    font-variant: small-caps;
+    letter-spacing: .05em;
+    border-bottom: 1px solid transparent;
+  }
+  .linkish:hover { color: var(--accent); border-bottom-color: currentColor; }
+  .filebar .linkish { color: var(--accent); border-bottom-color: var(--accent); }
+  .status { margin-left: auto; font-style: italic; font-size: 13.5px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%) rotate(-.6deg);
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    padding: 9px 18px;
+    border-radius: 2px;
+    font-style: italic;
+    font-size: 15px;
+    z-index: 60;
+    box-shadow: var(--shadow);
+    max-width: calc(100% - 32px);
+  }
+
+  /* ---------- Trükk: nädalaleht paberil ---------- */
+  @media print {
+    :root { --paper:#fff; --paper-2:#fff; --ink:#000; --ink-soft:#222;
+            --muted:#666; --rule:#999; --line:#ccc; --work:#000; --personal:#000;
+            --work-soft:#fff; --personal-soft:#fff; --shadow:none; --stain:transparent; }
+    body { background: #fff; font-size: 11pt; }
+    body::before, .sheet::before, .sheet::after, .columns::before { display: none; }
+    .sheet { margin: 0; padding: 0; box-shadow: none; background: #fff; }
+    .wrap { padding: 0; }
+    .bar { position: static; border-bottom: 2px solid #000; padding: 0 0 8px; }
+    .stamp .wk { transform: none; color: #000; }
+    .capture, .buckets, .kill, .foot, .toast, .done-drawer, .filebar { display: none !important; }
+    .repeat { opacity: 1 !important; color: #000 !important; }
+    .columns { gap: 24px; }
+    .tick { border-color: #000; transform: none; }
+    li.row { padding: 6px 0; min-height: 0; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<div class="bar">
+  <div class="bar-inner">
+    <div class="masthead">
+      <h1>Nädalaleht</h1>
+      <div class="stamp">
+        <span class="wk" id="weekno">N--</span>
+        <span id="today">—</span>
+      </div>
+    </div>
+
+    <div class="capture">
+      <div class="field">
+        <input id="entry" type="text" autocomplete="off" autocapitalize="sentences"
+               placeholder="Mis vajab meelespidamist?" aria-label="Uus kirje">
+      </div>
+      <button class="add" id="add" type="button">Lisa</button>
+    </div>
+
+    <div class="buckets">
+      <button class="bucket-btn" data-b="work" aria-pressed="true" type="button"><span class="dot"></span>Töö</button>
+      <button class="bucket-btn" data-b="personal" aria-pressed="false" type="button"><span class="dot"></span>Isiklik</button>
+      <span class="hint" id="hint">Enter lisab. <b>↻</b> teeb kirjest korduva.</span>
+    </div>
+    <div class="filebar" id="filebar">
+      <span class="warn" id="filestate">Andmefail pole ühendatud — kirjed kaovad väljalogimisel.</span>
+      <span class="sep"></span>
+      <button class="linkish" id="file-open" type="button">Ava andmefail</button>
+      <button class="linkish" id="file-new" type="button">Loo uus andmefail</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="columns">
+    <section class="col" data-b="work">
+      <div class="col-head">
+        <h2>Töö</h2>
+        <span class="count" id="count-work"></span>
+      </div>
+      <ul class="list" id="list-work"></ul>
+      <details class="done-drawer" id="drawer-work" hidden>
+        <summary><span id="donecount-work">0</span> tehtud</summary>
+        <ul class="list" id="donelist-work"></ul>
+      </details>
+    </section>
+
+    <section class="col" data-b="personal">
+      <div class="col-head">
+        <h2>Isiklik</h2>
+        <span class="count" id="count-personal"></span>
+      </div>
+      <ul class="list" id="list-personal"></ul>
+      <details class="done-drawer" id="drawer-personal" hidden>
+        <summary><span id="donecount-personal">0</span> tehtud</summary>
+        <ul class="list" id="donelist-personal"></ul>
+      </details>
+    </section>
+  </div>
+
+  <div class="foot">
+    <button class="linkish" id="print" type="button">Trüki</button>
+    <button class="linkish" id="mail" type="button">Isiklikud e-postiga</button>
+    <button class="linkish" id="backup" type="button">Varukoopia</button>
+    <button class="linkish" id="restore" type="button">Taasta</button>
+    <button class="linkish" id="sweep" type="button">Kustuta tehtud</button>
+    <input type="file" id="restore-file" accept="application/json,.json" hidden>
+    <span class="status" id="status">salvestatud siia arvutisse</span>
+  </div>
+</div>
+</div><!-- /sheet -->
+
+<script>
+(function () {
+  "use strict";
+
+  var DAY = 86400000;
+  var KEY = "nadalaleht.v1";
+
+  function isoWeek(d) {
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var dn = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - dn);
+    var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return Math.ceil((((t - y0) / DAY) + 1) / 7);
+  }
+
+  function mondayOf(ms) {
+    var d = new Date(ms);
+    d.setHours(0, 0, 0, 0);
+    var dn = d.getDay() || 7;
+    d.setDate(d.getDate() - (dn - 1));
+    return d.getTime();
+  }
+
+  function weeksCarried(created) {
+    return Math.max(0, Math.round((mondayOf(Date.now()) - mondayOf(created)) / (7 * DAY)));
+  }
+
+  function uid() {
+    return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var old = document.querySelector(".toast");
+    if (old) old.remove();
+    var el = document.createElement("div");
+    el.className = "toast";
+    el.setAttribute("role", "status");
+    el.textContent = msg;
+    document.body.appendChild(el);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.remove(); }, 3200);
+  }
+
+  var items = [];
+  var bucket = "work";
+  var storageOk = true;
+
+  var els = {
+    entry: document.getElementById("entry"),
+    add: document.getElementById("add"),
+    hint: document.getElementById("hint"),
+    status: document.getElementById("status"),
+    weekno: document.getElementById("weekno"),
+    today: document.getElementById("today"),
+    restoreFile: document.getElementById("restore-file")
+  };
+
+  /* ---------- andmefail kettal (peamine salvestuskoht) ---------- */
+  var fileHandle = null;
+  var writeTimer = null;
+  var writing = false;
+  var dirty = false;
+
+  function idbOpen() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open("nadalaleht", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("h"); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+
+  function idbPut(key, val) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction("h", "readwrite");
+        tx.objectStore("h").put(val, key);
+        tx.oncomplete = function () { res(); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+
+  function idbGet(key) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction("h", "readonly");
+        var q = tx.objectStore("h").get(key);
+        q.onsuccess = function () { res(q.result || null); };
+        q.onerror = function () { rej(q.error); };
+      });
+    });
+  }
+
+  function setFileState(linked, label) {
+    var bar = document.getElementById("filebar");
+    var txt = document.getElementById("filestate");
+    bar.className = "filebar" + (linked ? " linked" : "");
+    txt.textContent = label;
+    document.getElementById("file-open").hidden = linked;
+    document.getElementById("file-new").hidden = linked;
+    els.status.textContent = linked ? "salvestab andmefaili" : "salvestab ainult brauserisse";
+  }
+
+  async function writeFile() {
+    if (!fileHandle) return;
+    if (writing) { dirty = true; return; }
+    writing = true;
+    try {
+      var w = await fileHandle.createWritable();
+      await w.write(JSON.stringify(items, null, 2));
+      await w.close();
+    } catch (e) {
+      setFileState(false, "Andmefaili ei saa kirjutada — ühenda uuesti.");
+      fileHandle = null;
+      toast("Andmefaili kirjutamine ebaõnnestus. Ühenda fail uuesti.");
+    }
+    writing = false;
+    if (dirty) { dirty = false; writeFile(); }
+  }
+
+  function scheduleWrite() {
+    if (!fileHandle) return;
+    clearTimeout(writeTimer);
+    writeTimer = setTimeout(writeFile, 300);
+  }
+
+  function mergeIn(incoming) {
+    var known = {};
+    items.forEach(function (x) { known[x.id] = true; });
+    var added = 0;
+    incoming.forEach(function (x) {
+      if (!x || typeof x.text !== "string") return;
+      if (x.id && known[x.id]) return;
+      items.push({
+        id: x.id || uid(),
+        text: x.text,
+        bucket: x.bucket === "personal" ? "personal" : "work",
+        done: !!x.done,
+        repeat: !!x.repeat,
+        created: typeof x.created === "number" ? x.created : Date.now(),
+        completed: typeof x.completed === "number" ? x.completed : null
+      });
+      added++;
+    });
+    return added;
+  }
+
+  async function adoptHandle(handle, announce) {
+    fileHandle = handle;
+    try { await idbPut("file", handle); } catch (e) { /* pole hädavajalik */ }
+
+    var fromFile = [];
+    try {
+      var f = await handle.getFile();
+      var txt = await f.text();
+      if (txt.trim()) fromFile = JSON.parse(txt);
+      if (!Array.isArray(fromFile)) fromFile = [];
+    } catch (e) { fromFile = []; }
+
+    var addedHere = mergeIn(fromFile);
+    setFileState(true, handle.name + " — iga muudatus kirjutatakse kohe faili.");
+    revive();
+    save();
+    render();
+    await writeFile();
+    if (announce) toast(addedHere ? ("Ühendatud. Failist tuli " + addedHere + " kirjet.") : "Ühendatud. Kirjed lähevad nüüd faili.");
+  }
+
+  async function pickExisting() {
+    try {
+      var picked = await window.showOpenFilePicker({
+        types: [{ description: "Nädalalehe andmed", accept: { "application/json": [".json"] } }],
+        multiple: false
+      });
+      await adoptHandle(picked[0], true);
+    } catch (e) { /* katkestas */ }
+  }
+
+  async function pickNew() {
+    try {
+      var handle = await window.showSaveFilePicker({
+        suggestedName: "nadalaleht-andmed.json",
+        types: [{ description: "Nädalalehe andmed", accept: { "application/json": [".json"] } }]
+      });
+      await adoptHandle(handle, true);
+    } catch (e) { /* katkestas */ }
+  }
+
+  async function reconnectStored() {
+    if (!window.showSaveFilePicker) {
+      setFileState(false, "See brauser ei oska faili kirjutada — kasuta Varukoopia nuppu.");
+      document.getElementById("file-open").hidden = true;
+      document.getElementById("file-new").hidden = true;
+      return;
+    }
+    var handle = null;
+    try { handle = await idbGet("file"); } catch (e) { handle = null; }
+    if (!handle) {
+      setFileState(false, "Andmefail pole ühendatud — kirjed kaovad väljalogimisel.");
+      return;
+    }
+    var perm = "denied";
+    try { perm = await handle.queryPermission({ mode: "readwrite" }); } catch (e) { /* ignore */ }
+    if (perm === "granted") { await adoptHandle(handle, false); return; }
+
+    setFileState(false, "Andmefail on olemas, aga vajab luba.");
+    var open = document.getElementById("file-open");
+    open.hidden = false;
+    open.textContent = "Ühenda " + handle.name;
+    open.onclick = async function () {
+      var ok = "denied";
+      try { ok = await handle.requestPermission({ mode: "readwrite" }); } catch (e) { /* ignore */ }
+      if (ok === "granted") { open.onclick = null; open.textContent = "Ava andmefail"; await adoptHandle(handle, true); }
+      else { toast("Luba jäi andmata."); }
+    };
+  }
+
+  /* ---------- salvestus: ainult siia arvutisse ---------- */
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      items = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(items)) items = [];
+    } catch (e) {
+      items = [];
+      storageOk = false;
+      els.status.textContent = "salvestamine ei tööta — tee varukoopia";
+    }
+  }
+
+  /* Korduvad kirjed: uue nädala alguses tulevad tagasi lahtiste sekka. */
+  function revive() {
+    var weekStart = mondayOf(Date.now());
+    var changed = false;
+    items.forEach(function (it) {
+      if (it.repeat && it.done && (it.completed || 0) < weekStart) {
+        it.done = false;
+        it.completed = null;
+        changed = true;
+      }
+    });
+    if (changed) save();
+  }
+
+  function save() {
+    scheduleWrite();
+    if (!storageOk) return;
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(items));
+    } catch (e) {
+      storageOk = false;
+      els.status.textContent = "salvestamine ebaõnnestus — tee varukoopia";
+      toast("Salvestamine ebaõnnestus. Tee kohe varukoopia, muidu lähevad kirjed kaotsi.");
+    }
+  }
+
+  /* ---------- tegevused ---------- */
+  function addItem(text, b) {
+    text = (text || "").trim();
+    if (!text) return;
+    items.push({ id: uid(), text: text, bucket: b, done: false, repeat: false, created: Date.now(), completed: null });
+    save();
+    render();
+  }
+
+  function toggle(id) {
+    var it = items.filter(function (x) { return x.id === id; })[0];
+    if (!it) return;
+    it.done = !it.done;
+    it.completed = it.done ? Date.now() : null;
+    save();
+    render();
+  }
+
+  function toggleRepeat(id) {
+    var it = items.filter(function (x) { return x.id === id; })[0];
+    if (!it) return;
+    it.repeat = !it.repeat;
+    save();
+    render();
+    toast(it.repeat ? "Kordub iga nädal — kustutamise eest kaitstud." : "Ei kordu enam.");
+  }
+
+  function remove(id) {
+    items = items.filter(function (x) { return x.id !== id; });
+    save();
+    render();
+  }
+
+  function sweepDone() {
+    var doomed = items.filter(function (x) { return x.done && !x.repeat; });
+    var spared = items.filter(function (x) { return x.done && x.repeat; }).length;
+    if (!doomed.length) {
+      toast(spared ? "Maha tõmmatud on ainult korduvad kirjed — neid ei kustutata." : "Midagi pole veel maha tõmmatud.");
+      return;
+    }
+    var msg = "Kustutan " + doomed.length + " maha tõmmatud " + (doomed.length > 1 ? "kirjet" : "kirje") + " lõplikult?";
+    if (spared) msg += "\n\n" + spared + " korduvat kirjet jääb alles.";
+    if (!window.confirm(msg)) return;
+    items = items.filter(function (x) { return !x.done || x.repeat; });
+    save();
+    render();
+  }
+
+  /* ---------- varukoopia ---------- */
+  async function backup() {
+    var stamp = new Date().toISOString().slice(0, 10);
+    var blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+    if (window.showSaveFilePicker) {
+      try {
+        var h = await window.showSaveFilePicker({
+          suggestedName: "nadalaleht-" + stamp + ".json",
+          types: [{ description: "Nädalalehe varukoopia", accept: { "application/json": [".json"] } }]
+        });
+        var w = await h.createWritable();
+        await w.write(blob);
+        await w.close();
+        toast("Varukoopia salvestatud.");
+      } catch (e) { /* katkestas */ }
+      return;
+    }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "nadalaleht-" + stamp + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  function mailPersonal() {
+    var open = items.filter(function (x) { return x.bucket === "personal" && !x.done; })
+                    .sort(function (a, c) { return a.created - c.created; });
+    if (!open.length) { toast("Isiklikus tulbas pole midagi pooleli."); return; }
+
+    var now = new Date();
+    var subject = "Isiklikud – N" + isoWeek(now) + ", " +
+                  now.toLocaleDateString("et-EE", { day: "numeric", month: "long" });
+
+    var lines = open.map(function (it) {
+      return "- " + it.text + (it.repeat ? "  (kordub)" : "");
+    });
+    var body = lines.join("\n");
+
+    var link = "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    if (link.length > 1900) {
+      var keep = [];
+      var probe = "";
+      for (var i = 0; i < lines.length; i++) {
+        probe += lines[i] + "\n";
+        if (encodeURIComponent(probe).length > 1400) break;
+        keep.push(lines[i]);
+      }
+      body = keep.join("\n") + "\n\n(nimekiri ei mahtunud tervenisti – " +
+             (open.length - keep.length) + " kirjet jäi välja)";
+      link = "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      toast("Nimekiri oli pikk — kiri sai lühendatud.");
+    }
+    window.location.href = link;
+  }
+
+  function restore(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var incoming;
+      try { incoming = JSON.parse(String(reader.result)); }
+      catch (e) { toast("See fail ei ole nädalalehe varukoopia."); return; }
+      if (!Array.isArray(incoming)) { toast("See fail ei ole nädalalehe varukoopia."); return; }
+
+      var added = mergeIn(incoming);
+      save();
+      render();
+      toast(added ? ("Lisatud " + added + " kirjet.") : "Uusi kirjeid ei olnud.");
+    };
+    reader.onerror = function () { toast("Faili lugemine ebaõnnestus."); };
+    reader.readAsText(file);
+  }
+
+  /* ---------- joonistamine ---------- */
+  function rowNode(it) {
+    var li = document.createElement("li");
+    li.className = "row" + (it.done ? " done" : "") + (it.repeat ? " rep" : "");
+
+    var tick = document.createElement("button");
+    tick.className = "tick";
+    tick.type = "button";
+    tick.setAttribute("aria-pressed", it.done ? "true" : "false");
+    tick.setAttribute("aria-label", it.done ? "Märgi tegemata" : "Märgi tehtuks");
+    tick.textContent = "✓";
+    tick.addEventListener("click", function () { toggle(it.id); });
+    li.appendChild(tick);
+
+    var text = document.createElement("span");
+    text.className = "text";
+    text.textContent = it.text;
+    li.appendChild(text);
+
+    if (!it.done) {
+      var w = weeksCarried(it.created);
+      if (w >= 1) {
+        var age = document.createElement("span");
+        age.className = "age";
+        age.setAttribute("data-fresh", w === 1 ? "1" : "0");
+        age.title = "Kantud üle " + w + " nädalat tagasi";
+        age.textContent = "+" + w + "n";
+        li.appendChild(age);
+      }
+    }
+
+    var rep = document.createElement("button");
+    rep.className = "repeat";
+    rep.type = "button";
+    rep.setAttribute("aria-pressed", it.repeat ? "true" : "false");
+    rep.setAttribute("aria-label", it.repeat ? "Lõpeta kordumine" : "Tee korduvaks");
+    rep.title = it.repeat ? "Kordub iga nädal — klõpsa, et lõpetada" : "Tee sellest iga nädal korduv kirje";
+    rep.textContent = "↻";
+    rep.addEventListener("click", function () { toggleRepeat(it.id); });
+    li.appendChild(rep);
+
+    var kill = document.createElement("button");
+    kill.className = "kill";
+    kill.type = "button";
+    kill.setAttribute("aria-label", "Kustuta kirje");
+    kill.textContent = "×";
+    kill.addEventListener("click", function () { remove(it.id); });
+    li.appendChild(kill);
+
+    return li;
+  }
+
+  function renderColumn(b) {
+    var open = items.filter(function (x) { return x.bucket === b && !x.done; })
+                    .sort(function (a, c) { return a.created - c.created; });
+    var done = items.filter(function (x) { return x.bucket === b && x.done; })
+                    .sort(function (a, c) { return (c.completed || 0) - (a.completed || 0); });
+
+    var list = document.getElementById("list-" + b);
+    list.textContent = "";
+
+    if (open.length) {
+      open.forEach(function (it) { list.appendChild(rowNode(it)); });
+    } else {
+      var e = document.createElement("li");
+      e.className = "empty";
+      e.textContent = "Siin pole midagi pooleli.";
+      list.appendChild(e);
+    }
+
+    document.getElementById("count-" + b).textContent = open.length ? String(open.length) : "";
+
+    var drawer = document.getElementById("drawer-" + b);
+    var dlist = document.getElementById("donelist-" + b);
+    dlist.textContent = "";
+    if (done.length) {
+      drawer.hidden = false;
+      document.getElementById("donecount-" + b).textContent = String(done.length);
+      done.forEach(function (it) { dlist.appendChild(rowNode(it)); });
+    } else {
+      drawer.hidden = true;
+    }
+  }
+
+  function render() {
+    renderColumn("work");
+    renderColumn("personal");
+  }
+
+  /* ---------- sisestus ---------- */
+  function submit() {
+    var v = els.entry.value;
+    if (!v.trim()) { els.entry.focus(); return; }
+    addItem(v, bucket);
+    els.entry.value = "";
+    els.entry.focus();
+  }
+
+  els.add.addEventListener("click", submit);
+  els.entry.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); submit(); }
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".bucket-btn"), function (btn) {
+    btn.addEventListener("click", function () {
+      bucket = btn.getAttribute("data-b");
+      Array.prototype.forEach.call(document.querySelectorAll(".bucket-btn"), function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      try { window.localStorage.setItem("nadalaleht.bucket", bucket); } catch (e) { /* ignore */ }
+      els.entry.focus();
+    });
+  });
+
+  document.getElementById("print").addEventListener("click", function () { window.print(); });
+  document.getElementById("sweep").addEventListener("click", sweepDone);
+  document.getElementById("backup").addEventListener("click", backup);
+  document.getElementById("mail").addEventListener("click", mailPersonal);
+  document.getElementById("file-open").addEventListener("click", function () { pickExisting(); });
+  document.getElementById("file-new").addEventListener("click", function () { pickNew(); });
+  document.getElementById("restore").addEventListener("click", function () { els.restoreFile.click(); });
+  els.restoreFile.addEventListener("change", function () {
+    if (els.restoreFile.files && els.restoreFile.files[0]) restore(els.restoreFile.files[0]);
+    els.restoreFile.value = "";
+  });
+
+  /* ---------- käivitus ---------- */
+  (function stampDate() {
+    var now = new Date();
+    els.weekno.textContent = "N" + isoWeek(now);
+    els.today.textContent = now.toLocaleDateString("et-EE", { weekday: "short", day: "numeric", month: "short" });
+  })();
+
+  load();
+  revive();
+
+  try {
+    var savedBucket = window.localStorage.getItem("nadalaleht.bucket");
+    if (savedBucket === "personal" || savedBucket === "work") {
+      document.querySelector('.bucket-btn[data-b="' + savedBucket + '"]').click();
+    }
+  } catch (e) { /* ignore */ }
+
+  render();
+  els.entry.focus();
+  reconnectStored();
+})();
+</script>
+</body>
+</html>
